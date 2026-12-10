@@ -45,7 +45,7 @@ class _StudioPageState extends State<StudioPage> {
       return;
     }
     final parts = script
-        .split(RegExp(r'(?<=[.!?])\\s+|\\n+'))
+        .split(RegExp(r'(?<=[.!?])\s+|\n+'))
         .map((part) => part.trim())
         .where((part) => part.isNotEmpty)
         .toList();
@@ -141,7 +141,7 @@ class _StudioPageState extends State<StudioPage> {
           ),
           if (_scenes.isNotEmpty) ...[
             const SizedBox(height: 28),
-            Text('Your storyboard • ${_scenes.length} scenes',
+            Text('Your storyboard • ${_scenes.length} ${_scenes.length == 1 ? 'scene' : 'scenes'}',
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             ..._scenes.asMap().entries.map((entry) => Card(
