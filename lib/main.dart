@@ -62,11 +62,11 @@ class _StudioPageState extends State<StudioPage> {
         final styleText = _style == 'Realistic'
             ? 'cinematic realistic movie still, natural lighting, detailed environment'
             : 'high-quality 3D animated cartoon movie frame, expressive characters, vibrant lighting';
-        return '$styleText. Keep character designs consistent: $boy is $boyLook. The robot is $robotLook. Scene \${entry.key + 1}: \${entry.value}. Wide cinematic composition, no text, no watermark.';
+        return '$styleText. Keep character designs consistent: $boy is $boyLook. The robot is $robotLook. Scene ${entry.key + 1}: ${entry.value}. Wide cinematic composition, no text, no watermark.';
       }).toList();
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('\${_visualPrompts.length} visual prompts ready.')),
+      SnackBar(content: Text('${_visualPrompts.length} visual prompts ready.')),
     );
   }
 
@@ -234,7 +234,7 @@ class _StudioPageState extends State<StudioPage> {
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Scene \${entry.key + 1} visual prompt', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFC4B5FD))),
+                    Text('Scene ${entry.key + 1} visual prompt', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFC4B5FD))),
                     const SizedBox(height: 8),
                     Text(entry.value),
                   ]),
