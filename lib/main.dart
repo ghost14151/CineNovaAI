@@ -65,7 +65,7 @@ class _StudioPageState extends State<StudioPage> {
             Uri.parse('https://bitter-rain-f7ec.ghost14151611.workers.dev/'),
             headers: const {'Content-Type': 'application/json'},
             body: jsonEncode({
-              'prompt': 'Turn this script or idea into a clear, engaging short film story with 3 to 5 scenes and natural dialogue. Return only the story, with each scene clearly labeled.\\n\\n$input',
+              'prompt': 'Turn this script or idea into a clear, engaging short film story with 3 to 5 scenes and natural dialogue. Return only the story, with each scene clearly labeled.\n\n$input',
             }),
           )
           .timeout(const Duration(seconds: 60));
@@ -86,7 +86,7 @@ class _StudioPageState extends State<StudioPage> {
                 .whereType<Map>()
                 .map((part) => part['text']?.toString() ?? '')
                 .where((part) => part.isNotEmpty)
-                .join('\\n');
+                .join('\n');
           }
         }
         generatedText = generatedText.isNotEmpty
