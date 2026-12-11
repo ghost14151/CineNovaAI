@@ -59,10 +59,14 @@ class _StudioPageState extends State<StudioPage> {
     final robotLook = _robotLookController.text.trim();
     setState(() {
       _visualPrompts = _scenes.asMap().entries.map((entry) {
-        final styleText = _style == 'Realistic'
-            ? 'cinematic realistic movie still, natural lighting, detailed environment'
-            : 'high-quality 3D animated cartoon movie frame, expressive characters, vibrant lighting';
-        return '$styleText. Keep character designs consistent: $boy is $boyLook. The robot is $robotLook. Scene ${entry.key + 1}: ${entry.value}. Wide cinematic composition, no text, no watermark.';
+        final styleText = switch (_style) {
+          'Realistic' =>
+            'PHOTOREALISTIC LIVE-ACTION FILM FRAME, realistic human proportions, natural textures, cinematic natural lighting, detailed real-world environment. Do not use cartoon or animation style.',
+          'Cartoon / 3D' =>
+            'STYLIZED 3D ANIMATED CARTOON FILM FRAME, clearly animated 3D characters, appealing rounded shapes, expressive cartoon faces, vibrant colors, polished family-animation look. Do not use photorealism or live-action style.',
+          _ => 'STYLIZED 3D ANIMATED CARTOON FILM FRAME, expressive animated characters, vibrant colors.',
+        };
+        return '$styleText Selected visual style: $_style. Keep character designs consistent: $boy is $boyLook. The robot is $robotLook. Scene ${entry.key + 1}: ${entry.value}. Wide cinematic composition, no text, no watermark.';
       }).toList();
     });
     ScaffoldMessenger.of(context).showSnackBar(
@@ -257,7 +261,10 @@ class _StudioPageState extends State<StudioPage> {
     final selected = _style == label;
     return InkWell(
       borderRadius: BorderRadius.circular(14),
-      onTap: () => setState(() => _style = label),
+      onTap: () => setState(() {
+        _style = label;
+        _visualPrompts = [];
+      }),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
         decoration: BoxDecoration(
