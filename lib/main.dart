@@ -36,6 +36,40 @@ class _StudioPageState extends State<StudioPage> {
   String _style = 'Realistic';
   List<String> _scenes = [];
 
+  final _characterNameController = TextEditingController(text: 'Aarav');
+  final _characterLookController = TextEditingController(
+    text: 'A young Indian boy in casual adventure clothes, friendly expression',
+  );
+  final _robotLookController = TextEditingController(
+    text: 'A small friendly futuristic silver robot with blue glowing eyes',
+  );
+  List<String> _visualPrompts = [];
+
+  void _createVisualPrompts() {
+    if (_scenes.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pehle storyboard banao.')),
+      );
+      return;
+    }
+    final boy = _characterNameController.text.trim().isEmpty
+        ? 'Main character'
+        : _characterNameController.text.trim();
+    final boyLook = _characterLookController.text.trim();
+    final robotLook = _robotLookController.text.trim();
+    setState(() {
+      _visualPrompts = _scenes.asMap().entries.map((entry) {
+        final styleText = _style == 'Realistic'
+            ? 'cinematic realistic movie still, natural lighting, detailed environment'
+            : 'high-quality 3D animated cartoon movie frame, expressive characters, vibrant lighting';
+        return '$styleText. Keep character designs consistent: $boy is $boyLook. The robot is $robotLook. Scene \${entry.key + 1}: \${entry.value}. Wide cinematic composition, no text, no watermark.';
+      }).toList();
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('\${_visualPrompts.length} visual prompts ready.')),
+    );
+  }
+
   void _createStoryboard() {
     final script = _scriptController.text.trim();
     if (script.isEmpty) {
@@ -55,6 +89,9 @@ class _StudioPageState extends State<StudioPage> {
   @override
   void dispose() {
     _scriptController.dispose();
+    _characterNameController.dispose();
+    _characterLookController.dispose();
+    _robotLookController.dispose();
     super.dispose();
   }
 
@@ -139,7 +176,38 @@ class _StudioPageState extends State<StudioPage> {
               label: const Text('Create storyboard', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             ),
           ),
+
           if (_scenes.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            const Text('3. Character design', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _characterNameController,
+              decoration: const InputDecoration(labelText: 'Main character name', filled: true),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _characterLookController,
+              minLines: 2,
+              maxLines: 3,
+              decoration: const InputDecoration(labelText: 'Main character appearance', filled: true),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _robotLookController,
+              minLines: 2,
+              maxLines: 3,
+              decoration: const InputDecoration(labelText: 'Robot appearance', filled: true),
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 52,
+              child: OutlinedButton.icon(
+                onPressed: _createVisualPrompts,
+                icon: const Icon(Icons.image_search_outlined),
+                label: const Text('Create scene visual prompts'),
+              ),
+            ),
             const SizedBox(height: 28),
             Text('Your storyboard • ${_scenes.length} ${_scenes.length == 1 ? 'scene' : 'scenes'}',
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -156,6 +224,25 @@ class _StudioPageState extends State<StudioPage> {
               ),
             )),
             const SizedBox(height: 8),
+
+            if (_visualPrompts.isNotEmpty) ...[
+              const SizedBox(height: 22),
+              const Text('Scene visual prompts', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+              ..._visualPrompts.asMap().entries.map((entry) => Card(
+                color: const Color(0xFF1B2033),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Scene \${entry.key + 1} visual prompt', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFFC4B5FD))),
+                    const SizedBox(height: 8),
+                    Text(entry.value),
+                  ]),
+                ),
+              )),
+              const SizedBox(height: 8),
+              const Text('These are prepared prompts, not generated images. Connect an image-generation API to create actual visuals.', style: TextStyle(color: Colors.amberAccent, fontSize: 12)),
+            ],
             const Text(
               'Starter preview: scenes are split on punctuation/new lines. AI visuals, character voices and video export will be connected in upcoming stages.',
               style: TextStyle(color: Colors.white60, fontSize: 12),
