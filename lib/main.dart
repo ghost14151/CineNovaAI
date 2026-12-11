@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 void main() => runApp(const CineNovaApp());
 
@@ -44,6 +47,75 @@ class _StudioPageState extends State<StudioPage> {
     text: 'A small friendly futuristic silver robot with blue glowing eyes',
   );
   List<String> _visualPrompts = [];
+  bool _isGeneratingAi = false;
+
+  Future<void> _generateWithAi() async {
+    final input = _scriptController.text.trim();
+    if (input.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pehle apni story ya idea paste karo.')),
+      );
+      return;
+    }
+
+    setState(() => _isGeneratingAi = true);
+    try {
+      final response = await http
+          .post(
+            Uri.parse('https://bitter-rain-f7ec.ghost14151611.workers.dev/'),
+            headers: const {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'prompt': 'Turn this script or idea into a clear, engaging short film story with 3 to 5 scenes and natural dialogue. Return only the story, with each scene clearly labeled.\n\n$input',
+            }),
+          )
+          .timeout(const Duration(seconds: 60));
+
+      if (response.statusCode != 200) {
+        throw Exception('AI server error: HTTP ${response.statusCode}. Please try again.');
+      }
+
+      final data = jsonDecode(response.body);
+      String generatedText = '';
+      if (data is Map<String, dynamic>) {
+        final candidates = data['candidates'];
+        if (candidates is List && candidates.isNotEmpty) {
+          final content = candidates.first is Map ? candidates.first['content'] : null;
+          final parts = content is Map ? content['parts'] : null;
+          if (parts is List) {
+            generatedText = parts
+                .whereType<Map>()
+                .map((part) => part['text']?.toString() ?? '')
+                .where((part) => part.isNotEmpty)
+                .join('\n');
+          }
+        }
+        generatedText = generatedText.isNotEmpty
+            ? generatedText
+            : (data['text'] ?? data['result'] ?? '').toString();
+      }
+
+      if (generatedText.trim().isEmpty) {
+        throw Exception('AI response mein story text nahi mila.');
+      }
+      if (!mounted) return;
+      setState(() {
+        _scriptController.text = generatedText.trim();
+        _scenes = [];
+        _visualPrompts = [];
+      });
+      _createStoryboard();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('AI story ready!')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('AI generation failed: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _isGeneratingAi = false);
+    }
+  }
 
   void _createVisualPrompts() {
     if (_scenes.isEmpty) {
@@ -158,6 +230,21 @@ class _StudioPageState extends State<StudioPage> {
                 borderRadius: BorderRadius.circular(16),
                 borderSide: const BorderSide(color: Color(0xFF30364D)),
               ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 52,
+            child: FilledButton.icon(
+              onPressed: _isGeneratingAi ? null : _generateWithAi,
+              icon: _isGeneratingAi
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.auto_awesome),
+              label: Text(_isGeneratingAi ? 'Generating with AI...' : 'Generate story with AI'),
             ),
           ),
           const SizedBox(height: 22),
